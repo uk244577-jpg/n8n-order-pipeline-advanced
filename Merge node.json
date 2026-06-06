@@ -1,0 +1,635 @@
+{
+  "name": "Merge node",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        16
+      ],
+      "id": "807ef849-b690-4a1e-b6d5-91037bbe4948",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1svFajv2xdkSL78mYP6CKuTpI-mnq7QhGJrQaqUu-aWY/edit?gid=240175381#gid=240175381",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 240175381,
+          "mode": "list",
+          "cachedResultName": "Mock_Orders_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1svFajv2xdkSL78mYP6CKuTpI-mnq7QhGJrQaqUu-aWY/edit#gid=240175381"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "46757616-f3ce-4604-bdb6-24fab5de06cb",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4H3M0kLr1u8cEcLw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.order_status }}",
+                    "rightValue": "Pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "af2de843-98f1-409f-a234-521091d6a189"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pending status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "534ef81b-af58-492f-80a9-d9af902dfe58",
+                    "leftValue": "={{ $json.order_priority }}",
+                    "rightValue": "High",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Processing status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "16a04739-6b04-4bee-82bd-3fe772aba4ec",
+                    "leftValue": "={{ $json.order_status }}",
+                    "rightValue": "Cancelled",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelled status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "142feac6-16de-492d-9c46-cbd02771af49",
+                    "leftValue": "={{ $json.order_status }}",
+                    "rightValue": "Shipped",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Shipped status"
+            }
+          ]
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        -16
+      ],
+      "id": "5a40d929-b047-46a6-a173-f15fcf8cf586",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "l252003@lhr.nu.edu.pk",
+        "subject": "=Pending orders from today {{new Date()}}",
+        "message": "=connect with the customer for orders  {{ $json.pending_order_ids }} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        -272
+      ],
+      "id": "917a5968-183b-4d5c-a3e3-226e7d5ebe94",
+      "name": "Send a message",
+      "webhookId": "0b9d1d38-aced-44c1-9c58-527d6379ab9a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FoxxVfUBoYiegwu4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B8K9210GN",
+          "mode": "list",
+          "cachedResultName": "all-automation-test-lab"
+        },
+        "text": "=hey this order {{ $json.hightstatus_order_ids[1] }}  is in high priority",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1568,
+        -80
+      ],
+      "id": "fd313428-c5d5-4643-ae62-7a3a50ff1b37",
+      "name": "Send a message1",
+      "webhookId": "2eec3b9f-d049-4f51-890e-2461d376e783",
+      "credentials": {
+        "slackApi": {
+          "id": "uLtBBWjxRs05rkRz",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=l252003@lhr.nu.edu.pk",
+        "subject": "=Order{{ $json.cancelled_order_ids[1] }}   is in refunded/cancel state",
+        "message": "getting connect with the customer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        112
+      ],
+      "id": "fd495553-b0ca-4fa7-a6f4-9576c6dce86c",
+      "name": "Send a message2",
+      "webhookId": "f1374cff-32c3-4cd5-9bbe-b9451e1dd193",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FoxxVfUBoYiegwu4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B8R00M0DA",
+          "mode": "list",
+          "cachedResultName": "new-channel"
+        },
+        "text": "=hey this order  {{ $json.order_id }} is in csncl/shipped",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        304
+      ],
+      "id": "7b78a212-b337-405f-9111-a5d6e60b930b",
+      "name": "Send a message3",
+      "webhookId": "2a0eba8e-ca4e-405f-b88b-26ebda360afa",
+      "credentials": {
+        "slackApi": {
+          "id": "uLtBBWjxRs05rkRz",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1PlOcodSeVru91Uo1eZrmyATdrhhnEvu5-RZr_uMMO0c/edit?gid=480343252#gid=480343252",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 480343252,
+          "mode": "list",
+          "cachedResultName": "Mock_Order_Details_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PlOcodSeVru91Uo1eZrmyATdrhhnEvu5-RZr_uMMO0c/edit#gid=480343252"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        112
+      ],
+      "id": "81b166f0-c999-4d39-ac5c-7eb7a814b355",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4H3M0kLr1u8cEcLw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "order_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        16
+      ],
+      "id": "8cdc15ce-adbe-417c-b25e-d764d64845ce",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f8c5c6d-8bac-4ec6-9c25-e5dcbaa07264",
+              "name": "full name ",
+              "value": "={{ $json.first_name }} {{ $json.last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "d02f2637-75b5-4401-a575-b233dc1c963c",
+              "name": "order_priority",
+              "value": "={{ $now .diffTo($json.order_date, 'days')>45&&($json.order_status==\"Processing\")?`High`:`Standard`}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "except",
+        "excludeFields": "first_name, last_name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        16
+      ],
+      "id": "098e3bb8-0939-482b-bb29-fed6f171bb21",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "order_id",
+              "renameField": true,
+              "outputFieldName": "pending_order_ids"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -272
+      ],
+      "id": "d7a69a5d-2d8a-48fd-bc4a-e2fe3414a04c",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "order_id",
+        "options": {
+          "removeOtherFields": true
+        }
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -272
+      ],
+      "id": "9c2462b4-74f0-4a7c-985c-f5196a309ba1",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "order_id",
+              "renameField": true,
+              "outputFieldName": "hightstatus_order_ids"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -80
+      ],
+      "id": "4218672b-26bc-4582-8b5e-ddb9cbe355ca",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "order_id",
+        "options": {
+          "removeOtherFields": true
+        }
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -80
+      ],
+      "id": "234ef35b-72b2-4681-be74-1b678b88e995",
+      "name": "Remove Duplicates1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "order_id",
+              "renameField": true,
+              "outputFieldName": "cancelled_order_ids"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        112
+      ],
+      "id": "028e9d78-f2c7-481b-a254-8dc3e250c547",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "order_id",
+        "options": {
+          "removeOtherFields": true
+        }
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        112
+      ],
+      "id": "4845dc4c-2000-4028-b742-684bde813c5d",
+      "name": "Remove Duplicates2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove Duplicates2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates2": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ed21e366-8b62-4503-942d-02a6c406b8e9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b29f4eb9481d4e80d474535c83857577eea4e99dc74d89dfd402e88ed1db9d97"
+  },
+  "nodeGroups": [],
+  "id": "VtwwI60ccgGFnUg8",
+  "tags": []
+}
